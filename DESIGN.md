@@ -65,8 +65,17 @@ Une seule courbe (`cubic-bezier(0.22, 1, 0.36, 1)`), trois durées (`vif` 160 ms
 - Le mouvement **explique** : d'où vient un panneau, vers quel commerce va la caméra, quel chiffre a changé.
 - Les grands mouvements appartiennent aux deux moments : la caméra de la carte (plongeon au clic, lente rotation pendant le scan), les colonnes qui montent, l'objet qui vient vers soi quand on clique sur la maquette.
 - Ailleurs : un survol change une couleur, un appui enfonce de 2 %, un menu monte de quelques pixels, un nombre compte vers sa nouvelle valeur.
-- Interdits : boucles décoratives, rebonds, cartes qui se soulèvent au survol, apparition de chaque bloc au défilement.
+- Interdits : boucles décoratives, rebonds, cartes qui se soulèvent au survol. Dans l'application, aucun bloc n'apparaît au défilement.
 - Mouvement réduit respecté partout.
+
+### Le site public : le défilement tient la caméra
+
+Les pages publiques sont le seul endroit où le mouvement se montre. Il y est toujours **lié à la position du défilement**, jamais déclenché puis laissé à lui-même : on remonte, il revient.
+
+- **Le film de l'accueil** (`src/components/landing/film`). Une seule scène reste épinglée, la ville en relief, pendant que six chapitres défilent : la ville, le score, la maquette, le prompt, l'appel, la réservation. Le temps se compte en chapitres (`timeline.ts`) ; la caméra, les objets et les libellés sont tous réglés sur ce temps, donc le texte et l'image ne se décalent jamais. Un objet à la fois vient au premier plan, la ville devient floue derrière lui mais ne disparaît pas.
+- **Les classes de `globals.css`** pour le reste : `arrive` (les premières lignes d'une page se posent l'une après l'autre, décalées par `animation-delay`), `monte` (un bloc prend sa place en entrant), `derive` (parallaxe, réglée par `--derive`), `grandit` (un grand chiffre), `trace` (un filet qui se dessine).
+- Un seul moment fort par page : le film sur l'accueil, les trois plans de site qui dérivent à des profondeurs différentes sur un guide. Le reste de la page est calme.
+- Avec le mouvement réduit, rien n'est épinglé : le film se lit comme une page ordinaire, six chapitres l'un sous l'autre, chacun avec son image fixe quand il en a une, et les classes ne font rien.
 
 ## 6. Voix
 
@@ -76,7 +85,7 @@ Une seule courbe (`cubic-bezier(0.22, 1, 0.36, 1)`), trois durées (`vif` 160 ms
 
 ## 7. Composants partagés
 
-`src/components/pignon` : `Logo`, `PignonMark`, `BusinessMark`, `SectorIcon`, `ScoreDial`, `ScorePill`, `HeatLabel` (`HEAT_COLOR`, `HEAT_HEX`), `SiteStatusBadge`, `PlanGate`, `LockChip`, `PlanBadge`, `Page`, `PageHeader`, `Panel`, `AnimatedNumber`, `Allumage`, `MaquetteFrame`, `MaquetteStage` (la maquette en perspective, qui vient vers soi au clic), `EmptyState`, `LinkButton`, `Kbd`.
+`src/components/pignon` : `Logo`, `PignonMark`, `BusinessMark`, `SectorIcon`, `ScoreDial`, `ScorePill`, `HeatLabel` (`HEAT_COLOR`, `HEAT_HEX`), `SiteStatusBadge`, `PlanGate`, `LockChip`, `PlanBadge`, `Page`, `PageHeader`, `Panel`, `AnimatedNumber`, `Allumage`, `MaquetteFrame`, `MaquetteStage` (la maquette en perspective, qui vient vers soi au clic), `SitePlan` (la page d'un commerce en miniature, dans ses couleurs et sa mise en page), `EmptyState`, `LinkButton`, `Kbd`.
 La carte : `PignonMap`, `MapMarker`, `MapCircle` (`pignon-map.tsx`) et les calques de la scène 3D `MapBeacons`, `MapBeam`, `MapDots` (`map-layers.tsx`).
 `src/components/ui` : shadcn sur Base UI. `src/components/site` : en-tête et pied des pages publiques.
 

@@ -295,6 +295,80 @@
   outline-offset: -2px;
 }
 
+/*
+ * Scroll-driven effects of the public site. Progressive: without support, or with reduced motion,
+ * the element simply stands where it is.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Comes up into place as it enters the screen */
+    .monte {
+      animation: monte linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 70%;
+    }
+    /* Parallax: drifts against the scroll, slower (--derive: 40px) or faster (negative) than the page */
+    .derive {
+      animation: derive linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    /* Grows a little while it crosses the screen */
+    .grandit {
+      animation: grandit linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+    /* A rule that draws itself from the left */
+    .trace {
+      transform-origin: left;
+      animation: trace linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+  }
+}
+
+/* The opening lines of a page settle one after the other (stagger with animation-delay) */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+    filter: blur(6px);
+  }
+}
+
+@keyframes monte {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+  }
+}
+@keyframes derive {
+  from {
+    translate: 0 var(--derive, 48px);
+  }
+  to {
+    translate: 0 calc(var(--derive, 48px) * -1);
+  }
+}
+@keyframes grandit {
+  from {
+    scale: 0.82;
+    opacity: 0.35;
+  }
+}
+@keyframes trace {
+  from {
+    scale: 0 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

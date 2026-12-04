@@ -13,6 +13,11 @@ const weekdayTime = new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "n
 const time = new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "2-digit" });
 
 /** 1600 → "1 600 €" */
+/** French spacing: the space before : ; ? ! and inside « » never breaks the line. */
+export function typo(text: string): string {
+  return text.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
 export function formatEuro(value: number): string {
   return euro.format(value);
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/forms";
+import { NO_INDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Se connecter à Pignon" };
+export const metadata: Metadata = { title: "Se connecter à Pignon", robots: NO_INDEX };
 
 export default function ConnexionPage() {
   return (

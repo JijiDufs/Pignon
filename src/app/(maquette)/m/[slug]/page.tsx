@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getBusinessBySlug, getDa, getMaquetteContent } from "@/lib/data";
+import { getBusinessBySlug, getDa, getIdentity, getMaquetteContent } from "@/lib/data";
 import { isDaId, TEMPLATES } from "@/maquettes";
 import { MaquetteChrome } from "@/maquettes/chrome";
 
@@ -28,7 +28,7 @@ async function Maquette({ params, searchParams }: MaquettePageProps) {
 
   return (
     <>
-      <Template business={business} content={getMaquetteContent(business)} da={getDa(daId)} />
+      <Template business={business} content={getMaquetteContent(business)} da={getDa(daId)} identity={getIdentity(business, daId)} />
       <MaquetteChrome slug={slug} da={daId} businessName={business.name} embed={query.embed === "1"} />
     </>
   );

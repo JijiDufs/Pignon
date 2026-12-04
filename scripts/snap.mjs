@@ -21,6 +21,7 @@
  *   --type <text>     text typed after the clicks (into the focused element)
  *   --press <key>     key pressed after typing, e.g. Enter or Meta+k (repeatable)
  *   --scroll <px>     scrolls the window and the app's <main> before the capture
+ *   --frames <a,b,c>  one frame per scroll position on a single contact sheet (pages driven by the scroll); --cols <n>, --wait between frames
  *   --selector <sel>  capture only this element
  *   --reduced         emulate prefers-reduced-motion
  *   --overflow        list the elements that stick out of the viewport on the right (horizontal scroll hunters)
@@ -125,7 +126,25 @@ if (many("click").length || many("select").length || typed || many("press").leng
 
 mkdirSync(dirname(out), { recursive: true });
 const selector = one("selector");
-if (selector) await page.locator(selector).first().screenshot({ path: out });
+const frames = one("frames");
+if (frames) {
+  // A page driven by the scroll cannot be judged on one capture: one frame per position, on a single sheet.
+  const shots = [];
+  for (const y of frames.split(",").map(Number)) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(wait);
+    shots.push({ y, data: (await page.screenshot({ type: "jpeg", quality: 82 })).toString("base64") });
+  }
+  const sheet = await context.newPage();
+  await sheet.setViewportSize({ width: 1600, height: 900 });
+  await sheet.setContent(
+    `<body style="margin:0;display:grid;grid-template-columns:repeat(${Number(one("cols", mobile ? 5 : 2))},1fr);gap:6px;background:#111;font:13px monospace;color:#fff">` +
+      shots.map((shot) => `<figure style="margin:0"><img src="data:image/jpeg;base64,${shot.data}" style="display:block;width:100%"><figcaption style="padding:2px 6px">${shot.y} px</figcaption></figure>`).join("") +
+      "</body>",
+  );
+  await sheet.screenshot({ path: out, fullPage: true });
+  await sheet.close();
+} else if (selector) await page.locator(selector).first().screenshot({ path: out });
 else await page.screenshot({ path: out, fullPage: has("full") });
 
 let overflowReport = "";
@@ -167,7 +186,6 @@ let axeReport = "";
 if (has("axe")) {
   await page.addScriptTag({ path: createRequire(import.meta.url).resolve("axe-core/axe.min.js") });
   const { violations } = await page.evaluate(() =>
-    // eslint-disable-next-line no-undef
     axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }),
   );
   axeReport =

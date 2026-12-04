@@ -200,3 +200,27 @@ export function heatOf(score: number): Heat {
   if (score >= HEAT.mild.min) return "mild";
   return "cold";
 }
+
+/** Caption of the place where the shop's own photo will go. */
+export const PHOTO_CAPTION: Record<SectorId, string> = {
+  garage: "Votre atelier, en photo",
+  restaurant: "Votre salle, en photo",
+  hairdresser: "Votre salon, en photo",
+  bakery: "Votre fournil, en photo",
+  plumber: "Vos chantiers, en photo",
+  beauty: "Votre institut, en photo",
+  florist: "Votre boutique, en photo",
+  electrician: "Vos chantiers, en photo",
+};
+
+/** Heading of the services section, in the words of the trade. */
+export const SERVICES_TITLE: Record<SectorId, string> = {
+  garage: "Prestations et tarifs",
+  restaurant: "La carte et les menus",
+  hairdresser: "Prestations et tarifs",
+  bakery: "Du fournil à la vitrine",
+  plumber: "Prestations et tarifs",
+  beauty: "Soins et tarifs",
+  florist: "Bouquets et services",
+  electrician: "Prestations et tarifs",
+};

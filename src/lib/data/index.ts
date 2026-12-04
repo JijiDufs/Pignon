@@ -1,34 +1,24 @@
 import { DEMO_TODAY, type Business, type Heat, type NewRegistration, type SectorId, type SiteStatus, type ZoneStats } from "../types";
-import { generateCity } from "./generate";
+import { getBusinesses } from "./businesses";
 import { NAME_PATTERNS, PLACES, STREETS, SURNAMES, FEMALE_NAMES, MALE_NAMES } from "./names";
 import { createRng } from "./prng";
-import { CITIES, getCity, SECTORS } from "./reference";
+import { CITIES, SECTORS } from "./reference";
 
 /**
  * The invented world of the fake MVP: cities, trades, businesses, website copy, call scripts.
  * Everything is deterministic (seeded per city) so every screen and every reload shows the same data.
  */
 
-export { CITIES, DAS, getCity, getDa, getSector, HEAT, heatOf, PIPELINE_STAGES, SECTORS, SITE_STATUS } from "./reference";
+export { CITIES, DAS, getCity, getDa, getSector, HEAT, heatOf, PHOTO_CAPTION, PIPELINE_STAGES, SECTORS, SERVICES_TITLE, SITE_STATUS } from "./reference";
 export { getMaquetteContent } from "./content";
 export { buildCallScript } from "./script";
-export { buildPrompt } from "./prompt";
+export { getBusinesses, rankInTrade } from "./businesses";
+export { buildPrompt, buildPromptKit, TOOLS, type PromptKit, type PromptStep, type ToolId } from "./prompt";
+export { getIdentity, SECTION_LABEL, type SiteIdentity } from "./identity";
 
 interface ZoneFilter {
   sectors?: SectorId[];
   radiusKm?: number;
-}
-
-const cache = new Map<string, Business[]>();
-
-/** Every business of a city, including those whose site is fine. Empty for an unknown city. */
-export function getBusinesses(cityId: string): Business[] {
-  const cached = cache.get(cityId);
-  if (cached) return cached;
-  const city = getCity(cityId);
-  const businesses = city ? generateCity(city) : [];
-  cache.set(cityId, businesses);
-  return businesses;
 }
 
 function inZone(business: Business, { sectors, radiusKm }: ZoneFilter): boolean {

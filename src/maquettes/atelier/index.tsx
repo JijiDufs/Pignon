@@ -1,28 +1,37 @@
 import "./atelier.css";
 import { Clock, MapPin, Phone } from "lucide-react";
-import { DemoForm, note, PHOTO_CAPTION, SECTIONS, SECTOR_ART, SERVICES_TITLE, telHref } from "../shared";
+import { DemoForm, note, Ordered, orderedSections, PHOTO_CAPTION, SECTOR_ART, SERVICES_TITLE, telHref } from "../shared";
 import type { MaquetteProps } from "../types";
 import { splitPrice } from "./copy";
-import { atelierDisplay, atelierText } from "./fonts";
+import { ATELIER_FONTS } from "./fonts";
 
 const wrap = "mx-auto w-full max-w-[1180px] px-5 sm:px-8";
 const field =
   "mt-1.5 block w-full border-2 border-[var(--atl-fonte)] bg-[var(--atl-suie)] px-3 py-2.5 text-[var(--atl-acier)]";
 
+/** The first screen, in the three layouts a shop can be dealt. */
+const HERO = {
+  gauche: { grid: "lg:grid-cols-[1.15fr_1fr]", text: "", figure: "aspect-[5/4]" },
+  droite: { grid: "lg:grid-cols-[1fr_1.15fr]", text: "lg:order-last", figure: "aspect-[5/4]" },
+  empile: { grid: "text-center", text: "[&>div]:justify-center [&>p]:mx-auto", figure: "aspect-[5/4] sm:aspect-[16/6]" },
+} as const;
+
 /** Atelier: the workshop wall. Charcoal, raw steel, safety orange, lettering like a painted sign. */
-export default function Atelier({ business, content }: MaquetteProps) {
+export default function Atelier({ business, content, identity }: MaquetteProps) {
   const tel = telHref(content.phone);
   const tools = SECTOR_ART[business.sector];
+  const font = ATELIER_FONTS[identity.fonts.index] ?? ATELIER_FONTS[0];
+  const hero = HERO[identity.hero.layout];
 
   return (
-    <div className={`atl ${atelierDisplay.variable} ${atelierText.variable}`}>
+    <div className={`atl ${font.display.variable} ${font.text.variable}`} style={identity.palette.vars as React.CSSProperties}>
       <header className="sticky top-0 z-20 border-b-2 border-[var(--atl-fonte)] bg-[var(--atl-suie)]">
         <div className={`${wrap} flex h-[4.5rem] items-center gap-6`}>
           <a href="#haut" className="atl-cond min-w-0 truncate text-xl text-[var(--atl-acier)] sm:text-2xl">
             {content.businessName}
           </a>
           <nav aria-label="Sections" className="ml-auto hidden items-center gap-6 lg:flex">
-            {SECTIONS.map((section) => (
+            {orderedSections(identity.order).map((section) => (
               <a key={section.href} href={section.href} className="atl-cond text-[0.95rem] text-[var(--atl-beton-clair)] hover:text-[var(--atl-signal)]">
                 {section.label}
               </a>
@@ -39,10 +48,10 @@ export default function Atelier({ business, content }: MaquetteProps) {
       </header>
 
       <main id="haut">
-        <section className={`${wrap} grid gap-10 py-14 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:py-20`}>
-          <div>
+        <section className={`${wrap} grid gap-10 py-14 lg:items-center lg:py-20 ${hero.grid}`}>
+          <div className={hero.text}>
             <p className="atl-cond text-lg text-[var(--atl-signal)]">
-              {content.sectorLabel} à {content.city}
+              {identity.hero.line}
             </p>
             <h1 className="atl-display mt-4 text-[clamp(2.9rem,7.4vw,5.6rem)]">{content.tagline}</h1>
             <p className="mt-6 max-w-[46ch] text-lg text-[var(--atl-beton-clair)]">{content.intro}</p>
@@ -57,7 +66,7 @@ export default function Atelier({ business, content }: MaquetteProps) {
           </div>
 
           {/* The tool board: where the shop's own photo will hang. */}
-          <figure className="atl-holes relative aspect-[5/4] border-4 border-[var(--atl-suie)] text-[var(--atl-charbon)]">
+          <figure className={`atl-holes relative border-4 border-[var(--atl-suie)] text-[var(--atl-charbon)] ${hero.figure}`}>
             <div className="absolute inset-x-0 top-[14%] flex justify-around px-[8%]">
               {tools.map((Tool, index) => (
                 <span key={index} className="relative flex flex-col items-center">
@@ -86,7 +95,11 @@ export default function Atelier({ business, content }: MaquetteProps) {
           </ul>
         </div>
 
-        <section id="prestations" className="bg-[var(--atl-acier)] py-16 text-[var(--atl-charbon)] lg:py-24">
+        <Ordered
+          order={identity.order}
+          blocks={{
+            prestations: (
+              <section id="prestations" className="bg-[var(--atl-acier)] py-16 text-[var(--atl-charbon)] lg:py-24">
           <div className={wrap}>
             <h2 className="atl-display text-[clamp(2.2rem,5.4vw,4rem)]">{SERVICES_TITLE[business.sector]}</h2>
             <ul className="mt-10 border-t-4 border-[var(--atl-charbon)]">
@@ -115,8 +128,9 @@ export default function Atelier({ business, content }: MaquetteProps) {
             </ul>
           </div>
         </section>
-
-        <section id="atouts" className={`${wrap} py-16 lg:py-24`}>
+            ),
+            atouts: (
+              <section id="atouts" className={`${wrap} py-16 lg:py-24`}>
           <h2 className="atl-display text-[clamp(2.2rem,5.4vw,4rem)]">Ce qui nous distingue</h2>
           <ul className="mt-10 grid gap-8 md:grid-cols-3">
             {content.strengths.map((strength) => (
@@ -127,8 +141,9 @@ export default function Atelier({ business, content }: MaquetteProps) {
             ))}
           </ul>
         </section>
-
-        <section id="a-propos" className="border-y-2 border-[var(--atl-fonte)] bg-[var(--atl-suie)] py-16 lg:py-24">
+            ),
+            "a-propos": (
+              <section id="a-propos" className="border-y-2 border-[var(--atl-fonte)] bg-[var(--atl-suie)] py-16 lg:py-24">
           <div className={`${wrap} grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center`}>
             <div>
               <h2 className="atl-display text-[clamp(2.2rem,5.4vw,4rem)]">{content.about.title}</h2>
@@ -145,8 +160,9 @@ export default function Atelier({ business, content }: MaquetteProps) {
             </p>
           </div>
         </section>
-
-        <section id="avis" className="bg-[var(--atl-acier)] py-16 text-[var(--atl-charbon)] lg:py-24">
+            ),
+            avis: (
+              <section id="avis" className="bg-[var(--atl-acier)] py-16 text-[var(--atl-charbon)] lg:py-24">
           <div className={wrap}>
             <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
               <p className="atl-display text-[clamp(4.5rem,13vw,9rem)]">{note(content.reviewSummary.rating)}</p>
@@ -166,6 +182,9 @@ export default function Atelier({ business, content }: MaquetteProps) {
             </ul>
           </div>
         </section>
+            ),
+          }}
+        />
 
         <section id="infos" className={`${wrap} grid gap-12 py-16 lg:grid-cols-2 lg:py-24`}>
           <div>

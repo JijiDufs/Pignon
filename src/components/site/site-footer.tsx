@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { Logo } from "@/components/pignon/logo";
+import { getSector } from "@/lib/data";
+import { METIERS, metierPath } from "@/lib/metiers";
 
 const COLUMNS = [
   {
     title: "Produit",
     links: [
-      { href: "/#fonctionnement", label: "Fonctionnement" },
+      { href: "/#score", label: "Fonctionnement" },
       { href: "/tarifs", label: "Tarifs" },
       { href: "/app", label: "Voir la démo" },
       { href: "/m", label: "Galerie des maquettes" },
     ],
+  },
+  {
+    title: "Vendre un site à",
+    links: METIERS.map((metier) => ({ href: metierPath(metier), label: getSector(metier.sector).label })),
   },
   {
     title: "Compte",
@@ -24,7 +30,7 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-trait bg-nuit-950">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
         <div>
           <Logo className="text-xl" />
           <p className="mt-4 max-w-[38ch] text-sm text-brume">

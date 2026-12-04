@@ -8,7 +8,7 @@ import { MaquetteStage } from "@/components/pignon/maquette-stage";
 import { LockChip } from "@/components/pignon/plan-gate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DAS, getDa } from "@/lib/data";
+import { DAS, getDa, getIdentity } from "@/lib/data";
 import { useAppStore, useCan, useNow } from "@/lib/store";
 import type { Business, DaId } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -97,9 +97,12 @@ export function MaquetteBlock({ business, da, onDa, lit, restricted, smsTemplate
               )}
             >
               <span aria-hidden="true" className="flex -space-x-1">
-                {item.palette.slice(0, 3).map((color) => (
-                  <i key={color.hex} className="size-3.5 rounded-full ring-1 ring-nuit-800" style={{ background: color.hex }} />
-                ))}
+                {/* The colours this shop was dealt in that direction, not the generic ones of the family. */}
+                {getIdentity(business, id)
+                  .palette.colors.filter((color) => color.role !== "texte")
+                  .map((color) => (
+                    <i key={color.role} className="size-3.5 rounded-full ring-1 ring-trait-fort" style={{ background: color.hex }} />
+                  ))}
               </span>
               {item.name}
               {locked && <LockKeyhole aria-label="Formule Solo" className="size-3.5 text-pave" />}

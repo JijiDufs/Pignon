@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Frame, Onboarding } from "@/components/onboarding/onboarding";
+import { NO_INDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Bienvenue sur Pignon" };
+export const metadata: Metadata = { title: "Bienvenue sur Pignon", robots: NO_INDEX };
 
 export default function BienvenuePage() {
   return (

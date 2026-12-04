@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/landing/hero";
-import { PreuveMaquette } from "@/components/landing/preuve-maquette";
-import { PreuveReservation } from "@/components/landing/preuve-reservation";
-import { PreuveScore } from "@/components/landing/preuve-score";
-import { Appel, Contraste, DernierAppel, Etapes, FormulesEnBref, Questions } from "@/components/landing/sections";
-import { getReservables, getScored, getVedette } from "@/components/landing/vedette";
+import { Film } from "@/components/landing/film/film";
+import { Contraste, DernierAppel, FormulesEnBref, Questions } from "@/components/landing/sections";
+import { getVedette } from "@/components/landing/vedette";
+import { JsonLd } from "@/components/site/json-ld";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getCity, getZoneStats } from "@/lib/data";
+import { organizationLd, softwareLd, websiteLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Pignon, les commerces sans site de ta ville et leur maquette déjà prête",
-  description:
-    "Pignon scanne ta ville, repère les commerces sans site, prépare leur maquette et t'écrit le script de l'appel. Pour ceux qui vendent des sites web.",
+  title: "Trouver des commerces sans site web à démarcher | Pignon",
+  description: "Pignon scanne ta ville, repère les commerces sans site web, monte leur maquette et écrit le prompt et le script d'appel pour leur vendre leur site.",
+  alternates: { canonical: "/" },
 };
 
 export default function AccueilPage() {
-  // One business is followed down the page, from its mockup to the call.
-  const vedette = getVedette();
-
   return (
     <>
+      <JsonLd data={[organizationLd(), websiteLd(), softwareLd()]} />
       <SiteHeader />
       <main>
-        <Hero />
+        {/* One business is followed from the map to the reservation. */}
+        <Film business={getVedette()} />
         <Contraste />
-        <PreuveMaquette business={vedette} />
-        <PreuveReservation businesses={getReservables()} />
-        <PreuveScore businesses={getScored()} />
-        <Appel business={vedette} />
-        <Etapes />
         <FormulesEnBref />
         <Questions />
         <DernierAppel count={getZoneStats("lille").opportunities} city={getCity("lille")?.name ?? "Lille"} />

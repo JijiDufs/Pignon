@@ -9,7 +9,7 @@ Ce dépôt contient toute l'interface et aucun moteur.
 - Les commerces, les avis, les numéros de téléphone et les chiffres sont **inventés**, générés de façon déterministe dans `src/lib/data`.
 - Aucun compte n'est créé, aucun mot de passe n'est conservé, aucun paiement n'est effectué. Les abonnements sont simulés.
 - L'état vit dans le navigateur (`localStorage`). Le seul appel réseau est celui des tuiles de la carte.
-- Toutes les pages demandent aux moteurs de recherche de ne pas les indexer (`robots` dans les deux layouts racine), tant que c'est un prototype.
+- Toutes les pages demandent aux moteurs de recherche de ne pas les indexer, tant que c'est un prototype. Les pages publiques s'ouvrent par une seule variable, `PIGNON_INDEXABLE=1` ; l'application, la connexion et les maquettes restent fermées quoi qu'il arrive.
 
 ## Lancer le projet
 
@@ -22,7 +22,8 @@ Le site est sur http://localhost:3000 et l'application sur http://localhost:3000
 
 ## Ce qu'il contient
 
-- **Le site** : accueil, tarifs, connexion, inscription, premier lancement.
+- **Le site** : l'accueil (un film piloté par le défilement au-dessus de la ville en relief), les tarifs, huit guides « vendre un site web à un garage, un restaurant, un coiffeur… » sous `/metiers`, connexion, inscription, premier lancement.
+- **Un site différent par commerce** : chaque commerce reçoit sa palette, ses typographies, son premier écran et l'ordre de ses sections. La maquette, la fiche et les prompts (un seul bloc ou cinq étapes, pour un générateur, un assistant de code ou WordPress) lisent la même identité.
 - **L'application** : Aujourd'hui, radar en 3D, fiche d'un commerce, pipeline, coach d'appel, alertes, territoire, abonnement, réglages.
 - **Les maquettes de sites** : quatre directions artistiques sous `/m/<commerce>`, et la page « avant » qui recrée la présence en ligne actuelle du commerce.
 
@@ -35,7 +36,14 @@ npm test
 node scripts/snap.mjs /app/radar
 ```
 
-La dernière commande capture une page dans Chrome sans tête et liste les erreurs de console. Ses options (mobile, formule, clics, audit d'accessibilité) sont décrites en tête de `scripts/snap.mjs`.
+La dernière commande capture une page dans Chrome sans tête et liste les erreurs de console. Ses options (mobile, formule, clics, audit d'accessibilité, planche d'images au défilement) sont décrites en tête de `scripts/snap.mjs`. `node scripts/film-shots.mjs` reprend les captures de maquettes que montre le film de l'accueil.
+
+## Mise en ligne
+
+| Variable | Rôle |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | L'adresse du site (`https://…`), pour les URL canoniques, le plan du site et les images de partage. Sur Vercel, le domaine de production est pris par défaut. |
+| `PIGNON_INDEXABLE` | À `1`, ouvre l'accueil, les tarifs et les guides aux moteurs de recherche. À laisser vide tant que les commerces sont inventés et les abonnements simulés. |
 
 ## Pile technique
 

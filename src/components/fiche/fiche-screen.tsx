@@ -25,7 +25,8 @@ import { cn } from "@/lib/utils";
 import { ControleTechnique, Voisins, WhyBlock } from "./diagnostic";
 import { joursRestants } from "./lecture";
 import { MaquetteBlock } from "./maquette-block";
-import { PromptBlock, ScriptBlock } from "./parole";
+import { ScriptBlock } from "./parole";
+import { SiteBrief } from "./site-brief";
 import { Suivi } from "./suivi";
 import { useArrival } from "./use-arrival";
 
@@ -105,7 +106,7 @@ function Fiche({ business }: { business: Business }) {
             restricted={taken !== null}
             smsTemplate={script.smsTemplate}
           />
-          <PromptBlock business={business} da={da} />
+          <SiteBrief business={business} da={da} />
           <ScriptBlock business={business} script={script} />
         </div>
 

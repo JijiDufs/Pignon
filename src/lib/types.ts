@@ -174,6 +174,8 @@ export interface MaquetteContent {
   tagline: string;
   /** Hero paragraph */
   intro: string;
+  /** What the name of the shop says it does best: "la carrosserie", with the search keyword that goes with it */
+  specialty?: { label: string; keyword: string };
   services: { name: string; description: string; price?: string }[];
   strengths: { title: string; text: string }[];
   about: { title: string; paragraphs: string[] };

@@ -1,51 +1,11 @@
 "use client";
 
-import { toast } from "sonner";
-import { Clock, Copy, PhoneCall } from "lucide-react";
+import { Clock, PhoneCall } from "lucide-react";
 import { LinkButton } from "@/components/pignon/link-button";
-import { Panel } from "@/components/pignon/panel";
 import { PlanGate } from "@/components/pignon/plan-gate";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { buildPrompt, getDa } from "@/lib/data";
-import type { Business, CallScript, DaId } from "@/lib/types";
+import type { Business, CallScript } from "@/lib/types";
 import { Section } from "./section";
-
-/** The prompt to paste into an AI site builder, in the art direction currently shown. */
-export function PromptBlock({ business, da }: { business: Business; da: DaId }) {
-  const prompt = buildPrompt(business, da);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(prompt);
-    toast.success("Prompt copié", { description: `Direction artistique ${getDa(da).name}.` });
-  };
-
-  return (
-    <Section
-      id="prompt"
-      title="Le prompt du site"
-      lead="Le brief complet de ce site, dans la direction artistique affichée plus haut. Colle-le dans Lovable, v0 ou Claude pour construire le vrai site."
-      action={
-        <Button variant="secondary" onClick={copy}>
-          <Copy aria-hidden="true" />
-          Copier le prompt
-        </Button>
-      }
-    >
-      <PlanGate feature="all-da-prompts" title="Le prompt prêt à coller" className="rounded-xl">
-        <Panel tone="sunken" className="relative">
-          <pre
-            tabIndex={0}
-            aria-label="Texte du prompt"
-            className="scrollbar-fin max-h-72 overflow-y-auto p-4 font-mono text-ui leading-relaxed whitespace-pre-wrap text-brume"
-          >
-            {prompt}
-          </pre>
-        </Panel>
-      </PlanGate>
-    </Section>
-  );
-}
 
 /** What to say on the phone: the best moment, the four steps, the objections. */
 export function ScriptBlock({ business, script }: { business: Business; script: CallScript }) {

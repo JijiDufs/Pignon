@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /** Title and lead of a landing section: the same voice down the page. */
 export function Titre({ title, lead, className }: { title: string; lead?: string; className?: string }) {
   return (
-    <div className={className}>
+    <div className={cn("monte", className)}>
       <h2 className="enseigne max-w-[20ch] text-[clamp(2rem,4vw,3.125rem)]">{title}</h2>
       {lead && <p className="mt-5 max-w-[54ch] text-lg text-brume">{lead}</p>}
     </div>

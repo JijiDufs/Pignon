@@ -1,21 +1,21 @@
 /* Néon — the shop sign you see from the end of the street. Scoped under .neo. */
 .neo-glow {
   text-shadow:
-    0 0 18px rgb(255 62 165 / 0.75),
-    0 0 60px rgb(255 62 165 / 0.45);
+    0 0 18px color-mix(in srgb, var(--n-neon) 75%, transparent),
+    0 0 60px color-mix(in srgb, var(--n-neon) 45%, transparent);
 }
 
 /* Hollow lettering: the tube of the sign, before it is lit. */
 .neo-outline {
   color: transparent;
-  -webkit-text-stroke: 2px #b8a6ff;
+  -webkit-text-stroke: 2px var(--n-voile);
 }
 
 .neo-tube {
   box-shadow:
-    0 0 0 2px #ff3ea5,
-    0 0 26px rgb(255 62 165 / 0.55),
-    inset 0 0 18px rgb(255 62 165 / 0.25);
+    0 0 0 2px var(--n-neon),
+    0 0 26px color-mix(in srgb, var(--n-neon) 55%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--n-neon) 25%, transparent);
 }
 
 /* The band that scrolls the list of what the shop does. The track is doubled, so -50% loops cleanly. */

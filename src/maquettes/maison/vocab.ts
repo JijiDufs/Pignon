@@ -1,3 +1,4 @@
+import type { SiteIdentity } from "@/lib/data";
 import type { SectorId } from "@/lib/types";
 
 export interface MaisonVocab {
@@ -29,11 +30,12 @@ export interface NavLink {
   label: string;
 }
 
-export function navLinks(vocab: MaisonVocab): NavLink[] {
-  return [
-    { href: "#carte", label: vocab.services },
-    { href: "#maison", label: "La maison" },
-    { href: "#avis", label: "Avis" },
-    { href: "#infos", label: "Infos pratiques" },
-  ];
+/** The anchors of the header, in the order this shop shows its sections. Here "À propos" and the strong points share one block. */
+export function navLinks(vocab: MaisonVocab, order: SiteIdentity["order"]): NavLink[] {
+  const links: Partial<Record<SiteIdentity["order"][number], NavLink>> = {
+    prestations: { href: "#carte", label: vocab.services },
+    "a-propos": { href: "#maison", label: "La maison" },
+    avis: { href: "#avis", label: "Avis" },
+  };
+  return [...order.flatMap((id) => links[id] ?? []), { href: "#infos", label: "Infos pratiques" }];
 }

@@ -1,10 +1,12 @@
 import type { Business, MaquetteContent, SectorId } from "../types";
+import { rankInTrade } from "./businesses";
 import { hashText } from "./prng";
 import { getSector } from "./reference";
 import { frDecimal } from "./site";
 
 interface Preset {
-  taglines: string[];
+  /** Eight per trade. The first six carry the name or the address of the shop. */
+  headlines: string[];
   intros: string[];
   services: { name: string; description: string; price?: string }[];
   strengths: { title: string; text: string }[];
@@ -14,10 +16,19 @@ interface Preset {
   reviews: { author: string; text: string }[];
 }
 
-/** Website copy per trade. Tokens: {name}, {first}, {city}, {year}. */
+/** Website copy per trade. Tokens: {name}, {first}, {city}, {year}, {street}, {au}, {avis}, {note}. */
 const PRESETS: Record<SectorId, Preset> = {
   garage: {
-    taglines: ["Votre voiture entre de bonnes mains, à {city}.", "La mécanique sérieuse, sans mauvaise surprise."],
+    headlines: [
+      "{name} : un travail soigné, sans mauvaise surprise.",
+      "{street} : l'atelier qui vous montre la pièce changée.",
+      "Depuis {year}, {first} remet les voitures de {city} sur la route.",
+      "{avis} clients ont déjà confié leurs clés à {name}.",
+      "Votre voiture entre de bonnes mains, {au}.",
+      "Chez {name}, le devis annoncé est le prix payé.",
+      "Un garage de quartier, pas une chaîne.",
+      "Entretien, réparation, diagnostic : on s'occupe de tout.",
+    ],
     intros: [
       "Entretien, réparation et diagnostic toutes marques. Devis avant travaux, délais tenus, et on vous explique ce qu'on fait.",
       "Depuis {year}, {name} entretient et répare les voitures du quartier. Un devis clair, un prix annoncé, une voiture rendue à l'heure.",
@@ -48,7 +59,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   restaurant: {
-    taglines: ["Une cuisine de saison, faite ici, à {city}.", "La bonne table du quartier."],
+    headlines: [
+      "{name}, la bonne table de {city}.",
+      "{street} : une cuisine de saison, faite ici.",
+      "Depuis {year}, {first} cuisine ce que le marché donne.",
+      "{note} sur 5 : {name} régale le quartier.",
+      "On se retrouve {au} ?",
+      "Chez {name}, la carte change avec les saisons.",
+      "Une carte courte, des produits frais, le temps de s'asseoir.",
+      "Le midi, le soir, et les jours de fête.",
+    ],
     intros: [
       "Des produits du marché, une carte courte qui change souvent, et une salle où l'on prend le temps.",
       "Depuis {year}, {name} cuisine chaque jour des plats faits maison. Réservez votre table en quelques secondes.",
@@ -79,7 +99,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   hairdresser: {
-    taglines: ["Une coupe qui vous ressemble, à {city}.", "Le salon où l'on vous écoute avant de couper."],
+    headlines: [
+      "{name} : une coupe qui vous ressemble.",
+      "{street} : le salon où l'on vous écoute avant de couper.",
+      "Depuis {year}, {first} coiffe {city}.",
+      "{avis} clients sont ressortis de chez {name} avec le sourire.",
+      "Votre prochain rendez-vous coiffure, {au}.",
+      "Chez {name}, on prend le temps du conseil.",
+      "Coupe, couleur, barbe : à chacun son style.",
+      "Un salon à taille humaine, et des mains sûres.",
+    ],
     intros: [
       "Coupe, couleur et soin pour femmes, hommes et enfants. Sur rendez-vous, sans attente.",
       "Depuis {year}, {name} coiffe le quartier. On prend le temps de comprendre ce que vous voulez, puis on s'y tient.",
@@ -110,7 +139,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   bakery: {
-    taglines: ["Le pain du matin, pétri et cuit sur place.", "Votre boulangerie artisanale à {city}."],
+    headlines: [
+      "{name} : le pain du matin, pétri et cuit sur place.",
+      "{street} : ça sent le pain chaud dès l'aube.",
+      "Depuis {year}, {first} pétrit le pain de {city}.",
+      "{avis} gourmands recommandent {name}.",
+      "Votre boulangerie artisanale, {au}.",
+      "Chez {name}, tout est fait maison, du levain aux éclairs.",
+      "Du fournil à la vitrine, sans détour.",
+      "Le goût du pain bien fait.",
+    ],
     intros: [
       "Pains au levain, viennoiseries pur beurre et pâtisseries de saison, fabriqués chaque nuit dans notre fournil.",
       "Depuis {year}, {name} façonne son pain à la main. Passez commande pour vos gâteaux et vos buffets.",
@@ -141,7 +179,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   plumber: {
-    taglines: ["Un plombier qui répond, à {city} et alentour.", "Dépannage, chauffage, salle de bain."],
+    headlines: [
+      "{name} : un plombier qui répond.",
+      "Fuite, panne, salle de bain : {name} intervient à {city}.",
+      "Depuis {year}, {first} dépanne {city} et alentour.",
+      "{avis} chantiers notés, {note} sur 5 de moyenne.",
+      "Votre plombier chauffagiste, basé {au}.",
+      "Chez {name}, le devis est gratuit et le prix tenu.",
+      "Dépannage, chauffage, salle de bain.",
+      "Un artisan, pas une plateforme.",
+    ],
     intros: [
       "Fuites, chauffe-eau, chaudières et salles de bain. Intervention rapide, devis gratuit, travail garanti.",
       "Depuis {year}, {name} dépanne et installe chez les particuliers du secteur. On se déplace vite et on annonce le prix avant de commencer.",
@@ -172,7 +219,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   beauty: {
-    taglines: ["Une heure pour vous, à {city}.", "Soins du visage, épilation, beauté des mains."],
+    headlines: [
+      "{name} : une heure rien que pour vous.",
+      "{street} : votre parenthèse beauté à {city}.",
+      "Depuis {year}, {first} prend soin de vous.",
+      "{note} sur 5 : {name} chouchoute sa clientèle.",
+      "Poussez la porte, {au}.",
+      "Chez {name}, on prend le temps de bien faire.",
+      "Soins du visage, épilation, beauté des mains.",
+      "L'institut où l'on respire.",
+    ],
     intros: [
       "Soins du visage, épilations, manucure et modelages dans une cabine calme, avec des produits choisis.",
       "Depuis {year}, {name} prend soin de vous sans vous presser. Réservez votre moment en quelques secondes.",
@@ -203,7 +259,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   florist: {
-    taglines: ["Des fleurs fraîches, composées devant vous.", "Votre fleuriste à {city}."],
+    headlines: [
+      "{name} : des fleurs fraîches, composées devant vous.",
+      "{street} : le bouquet du jour vous attend.",
+      "Depuis {year}, {first} fleurit {city}.",
+      "{avis} clients recommandent les bouquets de {name}.",
+      "Votre fleuriste de quartier, {au}.",
+      "Chez {name}, chaque bouquet est unique.",
+      "Des fleurs de saison, pour toutes les occasions.",
+      "Dire les choses avec des fleurs.",
+    ],
     intros: [
       "Bouquets de saison, plantes et compositions pour tous les moments. Livraison dans la ville le jour même.",
       "Depuis {year}, {name} compose des bouquets avec les fleurs du moment. Passez commande, on s'occupe du reste.",
@@ -234,7 +299,16 @@ const PRESETS: Record<SectorId, Preset> = {
     ],
   },
   electrician: {
-    taglines: ["Votre électricien à {city}, du dépannage à la rénovation.", "Une installation sûre, un devis clair."],
+    headlines: [
+      "{name} : une installation sûre, un devis clair.",
+      "Panne, tableau, borne de recharge : {name} intervient à {city}.",
+      "Depuis {year}, {first} met {city} aux normes.",
+      "{note} sur 5 sur {avis} chantiers : {name} tient ses délais.",
+      "Votre électricien, basé {au}.",
+      "Chez {name}, le chantier est laissé propre.",
+      "Du dépannage à la rénovation complète.",
+      "Le courant passe, et il passe bien.",
+    ],
     intros: [
       "Dépannage, mise aux normes, tableau électrique et bornes de recharge. Devis gratuit et intervention soignée.",
       "Depuis {year}, {name} intervient chez les particuliers et les commerces du secteur. Travail propre, prix annoncé à l'avance.",
@@ -266,26 +340,84 @@ const PRESETS: Record<SectorId, Preset> = {
   },
 };
 
-/** The text of a showcase website for this business. Deterministic. */
+interface Specialty {
+  /** Found in the name of the shop */
+  match: RegExp;
+  sector: SectorId;
+  /** "la carrosserie": what the site puts forward */
+  label: string;
+  /** Search keyword that goes with it */
+  keyword: string;
+  /** The service that comes first on the site */
+  service: { name: string; description: string; price?: string };
+}
+
+/** What the name of a shop says about its speciality. "Carrosserie Girard" is not any garage. */
+const SPECIALTIES: Specialty[] = [
+  { match: /carrosserie/i, sector: "garage", label: "la carrosserie", keyword: "carrosserie", service: { name: "Carrosserie et peinture", description: "Débosselage, redressage et peinture en cabine.", price: "sur devis" } },
+  { match: /automobiles/i, sector: "garage", label: "les véhicules d'occasion", keyword: "voiture d'occasion", service: { name: "Véhicules d'occasion", description: "Révisés et garantis, avec reprise de votre ancien véhicule.", price: "sur demande" } },
+  { match: /mécanique/i, sector: "garage", label: "la mécanique lourde", keyword: "mécanicien", service: { name: "Embrayage et distribution", description: "Remplacement complet, pièces d'origine ou équivalentes.", price: "sur devis" } },
+  { match: /pizzeria/i, sector: "restaurant", label: "les pizzas", keyword: "pizzeria", service: { name: "Pizzas", description: "Pâte maison levée deux jours, cuite à la commande.", price: "de 9 à 15 €" } },
+  { match: /bistrot|comptoir/i, sector: "restaurant", label: "la cuisine de bistrot", keyword: "bistrot", service: { name: "L'ardoise", description: "Trois entrées, trois plats, trois desserts, selon le marché.", price: "plats de 14 à 19 €" } },
+  { match: /brasserie/i, sector: "restaurant", label: "le service continu", keyword: "brasserie", service: { name: "Service continu", description: "De midi à 22 h, sans interruption.", price: "plats de 13 à 22 €" } },
+  { match: /barbier/i, sector: "hairdresser", label: "la barbe et le rasage", keyword: "barbier", service: { name: "Rasage à l'ancienne", description: "Serviette chaude, coupe-chou, soin après-rasage.", price: "24 €" } },
+  { match: /fournil|mie|pain/i, sector: "bakery", label: "le pain au levain", keyword: "boulangerie artisanale", service: { name: "Pains au levain", description: "Longue fermentation, farines de meunier.", price: "à partir de 2,40 €" } },
+  { match: /délices/i, sector: "bakery", label: "la pâtisserie", keyword: "pâtisserie", service: { name: "Pâtisseries de saison", description: "Tartes aux fruits, entremets, pièces du dimanche.", price: "à partir de 3,40 €" } },
+  { match: /chauffage/i, sector: "plumber", label: "le chauffage", keyword: "chauffagiste", service: { name: "Pompe à chaleur", description: "Étude, pose et entretien.", price: "sur devis" } },
+  { match: /dépann/i, sector: "plumber", label: "le dépannage rapide", keyword: "dépannage plomberie", service: { name: "Urgence dans l'heure", description: "Fuite, dégât des eaux, WC bouché : on se déplace tout de suite.", price: "déplacement 49 €" } },
+  { match: /sanitaire/i, sector: "plumber", label: "la salle de bain", keyword: "rénovation salle de bain", service: { name: "Salle de bain clé en main", description: "Dépose, plomberie, faïence et pose des meubles.", price: "sur devis" } },
+  { match: /éclat|esthétique/i, sector: "beauty", label: "les soins du visage", keyword: "soin du visage", service: { name: "Soin éclat", description: "Diagnostic de peau, gommage, masque, modelage, une heure.", price: "65 €" } },
+  { match: /floral|pétales/i, sector: "florist", label: "les compositions sur mesure", keyword: "composition florale", service: { name: "Compositions sur mesure", description: "Créées avec vous, selon l'occasion et le budget.", price: "à partir de 35 €" } },
+  { match: /élec' services/i, sector: "electrician", label: "le dépannage", keyword: "dépannage électricité", service: { name: "Dépannage dans la journée", description: "Recherche de panne et remise en service.", price: "déplacement 49 €" } },
+];
+
+const PRICE_FACTORS = [1, 1.05, 0.95, 1.1, 0.9, 1.15, 1, 0.92];
+
+/** "à partir de 1 190 €" × 1,05 → "à partir de 1 250 €". Prices keep their shape: decimals stay decimals. */
+export function scalePrice(price: string, factor: number): string {
+  if (factor === 1) return price;
+  return price.replace(/\d{1,3}(?: \d{3})*(?:,\d+)?/g, (match) => {
+    const value = Number(match.replace(/ /g, "").replace(",", ".")) * factor;
+    if (match.includes(",")) return (Math.round(value * 10) / 10).toFixed(2).replace(".", ",");
+    const rounded = value >= 100 ? Math.round(value / 10) * 10 : Math.round(value);
+    return String(rounded).replace(/\B(?=(\d{3})+$)/g, " ");
+  });
+}
+
+/** The text of a showcase website for this business. Deterministic, and never the same for two shops of a trade in a city. */
 export function getMaquetteContent(business: Business): MaquetteContent {
   const preset = PRESETS[business.sector];
   const variant = hashText(business.id);
+  const rank = rankInTrade(business);
   const year = business.registeredAt.slice(0, 4);
   const fill = (text: string) =>
     text
       .replaceAll("{name}", business.name)
       .replaceAll("{first}", business.owner.firstName)
       .replaceAll("{city}", business.address.city)
-      .replaceAll("{year}", year);
+      .replaceAll("{year}", year)
+      .replaceAll("{street}", business.address.street)
+      .replaceAll("{au}", `au ${business.address.street}`)
+      .replaceAll("{avis}", String(business.reviewCount))
+      .replaceAll("{note}", frDecimal(business.rating));
+
+  const specialty = SPECIALTIES.find((item) => item.sector === business.sector && item.match.test(business.name));
+  // Each shop starts its list somewhere else and has its own prices; its speciality always comes first.
+  const turned = preset.services.map((_, index) => preset.services[(index + rank) % preset.services.length]);
+  const factor = PRICE_FACTORS[(rank + variant) % PRICE_FACTORS.length];
+  const services = [...(specialty ? [specialty.service] : []), ...turned.slice(0, specialty ? 5 : 6)].map((service) =>
+    service.price ? { ...service, price: scalePrice(service.price, factor) } : service,
+  );
 
   return {
     businessName: business.name,
     sector: business.sector,
     sectorLabel: getSector(business.sector).label,
     city: business.address.city,
-    tagline: fill(preset.taglines[variant % preset.taglines.length]),
-    intro: fill(preset.intros[(variant >>> 3) % preset.intros.length]),
-    services: preset.services,
+    tagline: fill(preset.headlines[rank % preset.headlines.length]),
+    intro: `${specialty ? `Notre spécialité : ${specialty.label}. ` : ""}${fill(preset.intros[(variant >>> 3) % preset.intros.length])}`,
+    specialty: specialty ? { label: specialty.label, keyword: specialty.keyword } : undefined,
+    services,
     strengths: preset.strengths,
     about: { title: preset.aboutTitle, paragraphs: preset.about.map(fill) },
     facts: [

@@ -4,8 +4,9 @@ import { Check } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignupForm } from "@/components/auth/forms";
 import { getPlan } from "@/lib/plans";
+import { NO_INDEX } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Créer un compte Pignon" };
+export const metadata: Metadata = { title: "Créer un compte Pignon", robots: NO_INDEX };
 
 export default function InscriptionPage() {
   const free = getPlan("free");
